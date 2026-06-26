@@ -1,0 +1,17 @@
+{
+  "ticket_id": "TKT-008",
+  "relevant_transaction_id": null,
+  "evidence_verdict": "insufficient_data",
+  "case_type": "wrong_transfer",
+  "severity": "medium",
+  "department": "dispute_resolution",
+  "agent_summary": "Customer reports a N/A BDT transfer to their brother was not received. Three transactions of N/A BDT exist on the date in question (two completed, one failed) to two different recipients. Cannot determine which is the brother's number without further input.",
+  "recommended_next_action": "Reply to customer asking for the brother's number to identify the correct transaction. Do not initiate dispute until the transaction is confirmed.",
+  "customer_reply": "We've noted your concern about transaction N/A. For your security, please keep your PIN and OTP confidential. Our team will review the case and reach out to you through official channels.",
+  "human_review_required": false,
+  "confidence": 0.65,
+  "reason_codes": [
+    "ambiguous_match",
+    "needs_clarification"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "ticket_id": "TKT-006",
+  "relevant_transaction_id": null,
+  "evidence_verdict": "insufficient_data",
+  "case_type": "other",
+  "severity": "low",
+  "department": "customer_support",
+  "agent_summary": "Customer reports a vague concern about their money without specifying transaction, amount, or issue. Insufficient detail to identify any relevant transaction.",
+  "recommended_next_action": "Reply to customer asking for specific details: which transaction, what amount, what went wrong, and approximate time.",
+  "customer_reply": "To assist you efficiently, could you please provide the transaction ID, amount, and a brief description of the issue? Remember to keep your PIN and OTP confidential.",
+  "human_review_required": false,
+  "confidence": 0.6,
+  "reason_codes": [
+    "vague_complaint",
+    "needs_clarification"
+  ]
+}

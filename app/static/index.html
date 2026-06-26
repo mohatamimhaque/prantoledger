@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrantoLedger — AI SupportOps Copilot</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">🌩️</div>
+                <div class="logo-text">
+                    <h1>PrantoLedger</h1>
+                    <p>Internal SupportOps Copilot API Dashboard</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Toggle Light/Dark Theme">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon hidden">🌙</span>
+                </button>
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span id="backend-status">Connecting Backend...</span>
+                </div>
+                <div class="pool-stat hidden">
+                    <span>Groq Key Pool:</span>
+                    <strong id="pool-ready">0/0 Ready</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Workspace -->
+        <main class="app-workspace">
+            <!-- Sidebar: Input Simulator -->
+            <section class="workspace-sidebar card">
+                <div class="card-header">
+                    <h2>Ticket Simulator</h2>
+                    <div class="preset-selector-wrapper">
+                        <select id="preset-select">
+                            <option value="">-- Load Sample Case Preset --</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <form id="simulator-form" class="card-body">
+                    <!-- Ticket Meta Inputs -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ticket_id">Ticket ID <span class="required">*</span></label>
+                            <input type="text" id="ticket_id" required placeholder="TKT-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="user_type">User Type</label>
+                            <select id="user_type">
+                                <option value="customer">Customer</option>
+                                <option value="merchant">Merchant</option>
+                                <option value="agent">Agent</option>
+                                <option value="unknown">Unknown</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="language">Language</label>
+                            <select id="language">
+                                <option value="">Auto Detect (Regex)</option>
+                                <option value="en">English (en)</option>
+                                <option value="bn">Bangla (bn)</option>
+                                <option value="mixed">Mixed / Banglish (mixed)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="channel">Channel</label>
+                            <select id="channel">
+                                <option value="in_app_chat">In-App Chat</option>
+                                <option value="call_center">Call Center</option>
+                                <option value="email">Email</option>
+                                <option value="merchant_portal">Merchant Portal</option>
+                                <option value="field_agent">Field Agent</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="campaign_context">Campaign Context</label>
+                        <input type="text" id="campaign_context" placeholder="e.g. boishakh_bonanza_day_1">
+                    </div>
+
+                    <!-- Customer Complaint Text Area -->
+                    <div class="form-group">
+                        <label for="complaint">Customer Complaint <span class="required">*</span></label>
+                        <textarea id="complaint" required rows="4" placeholder="Describe the issue... (Supports Bangla and English)"></textarea>
+                    </div>
+
+                    <!-- Transaction History List Builder -->
+                    <div class="history-section">
+                        <div class="section-header">
+                            <h3>Transaction History Snippet</h3>
+                            <button type="button" id="add-tx-btn" class="btn btn-secondary btn-sm">+ Add Entry</button>
+                        </div>
+                        <div class="history-table-container">
+                            <table id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tx ID</th>
+                                        <th>Type</th>
+                                        <th>Amount (BDT)</th>
+                                        <th>Counterparty</th>
+                                        <th>Status</th>
+                                        <th>Timestamp (UTC)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-tbody">
+                                    <!-- Dynamic rows added here -->
+                                </tbody>
+                            </table>
+                            <div id="no-history-alert" class="empty-table-state">
+                                No transaction history added. (Simulates safety-only tickets)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Action Button -->
+                    <div class="form-actions">
+                        <button type="submit" id="submit-btn" class="btn btn-primary btn-block">
+                            <span class="btn-text">Analyze Ticket</span>
+                            <div class="spinner hidden"></div>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Content Area: Analysis Inspector -->
+            <section class="workspace-content">
+                <!-- Top Summary Row: Verdict Badges -->
+                <div class="results-grid">
+                    <div class="result-card verdict-card card">
+                        <div class="card-body align-center">
+                            <span class="label">Evidence Verdict</span>
+                            <div id="badge-verdict" class="badge badge-large badge-neutral">No Run</div>
+                            <span class="detail" id="verdict-reason">Submit a ticket to start analysis</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-card card">
+                        <div class="card-body">
+                            <div class="metric-row">
+                                <div class="metric-item">
+                                    <span class="label">Case Classification</span>
+                                    <strong id="val-case-type">-</strong>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="label">Severity</span>
+                                    <span id="badge-severity" class="badge badge-neutral">-</span>
+                                </div>
+                            </div>
+                            <div class="metric-row margin-top">
+                                <div class="metric-item">
+                                    <span class="label">Routing Department</span>
+                                    <strong id="val-dept">-</strong>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="label">Human Review?</span>
+                                    <span id="badge-review" class="badge badge-neutral">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card confidence-card card">
+                        <div class="card-body align-center">
+                            <span class="label">Confidence Score</span>
+                            <div class="confidence-container">
+                                <svg class="progress-ring" width="80" height="80">
+                                    <circle class="progress-ring__circle-bg" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                    <circle id="progress-circle" class="progress-ring__circle" stroke="#10b981" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                </svg>
+                                <div class="confidence-value" id="val-confidence">-%</div>
+                            </div>
+                            <span class="detail" id="val-relevant-tx">Relevant TX: None</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Response Details Card -->
+                <div class="details-card card">
+                    <div class="card-header">
+                        <h2>Copilot Generated Output</h2>
+                        <div id="cache-hit-indicator" class="badge badge-success hidden">⚡ Cache Hit</div>
+                    </div>
+                    <div class="card-body gap-layout">
+                        <!-- Agent Summary Output -->
+                        <div class="output-block">
+                            <div class="output-header">
+                                <h3>Agent Summary</h3>
+                                <button type="button" class="copy-btn" data-target="out-summary">Copy</button>
+                            </div>
+                            <div class="output-box font-sans" id="out-summary">Analysis summary will appear here...</div>
+                        </div>
+
+                        <!-- Next Action Output -->
+                        <div class="output-block">
+                            <div class="output-header">
+                                <h3>Recommended Next Action</h3>
+                                <button type="button" class="copy-btn" data-target="out-action">Copy</button>
+                            </div>
+                            <div class="output-box font-mono" id="out-action">Recommended SOP next action...</div>
+                        </div>
+
+                        <!-- Customer Reply Draft -->
+                        <div class="output-block highlighted">
+                            <div class="output-header">
+                                <h3>Draft Customer Reply (Safe Output)</h3>
+                                <button type="button" class="copy-btn btn-highlight" data-target="out-reply">Copy Draft</button>
+                            </div>
+                            <div class="output-box font-sans" id="out-reply">Empathetic customer reply will be drafted here...</div>
+                        </div>
+
+                        <!-- Reason Codes -->
+                        <div class="reason-codes-container">
+                            <span class="label">Reason Codes:</span>
+                            <div id="reason-codes-list" class="badge-list">
+                                <span class="badge badge-sm">No analysis run</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Panel: System Logs & Audit Viewer -->
+        <footer class="app-logs card">
+            <div class="card-header">
+                <h2>Real-time Audit logs & Performance Monitor</h2>
+                <div class="logs-actions">
+                    <span id="log-counter" class="stat-badge">0 requests processed</span>
+                    <button type="button" id="refresh-logs-btn" class="btn btn-secondary btn-sm">Refresh</button>
+                </div>
+            </div>
+            <div class="logs-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Ticket ID</th>
+                            <th>Verdict</th>
+                            <th>Case Type</th>
+                            <th>Severity</th>
+                            <th>Department</th>
+                            <th>Escalated?</th>
+                            <th>Used LLM?</th>
+                            <th>Retries</th>
+                            <th>Key Alias</th>
+                            <th>Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-tbody">
+                        <tr>
+                            <td colspan="11" class="empty-table-state">No requests audited yet. Initiate a ticket analysis above to populate audit log.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-container">
+                <button type="button" id="prev-page-btn" class="btn btn-secondary btn-sm" disabled>&larr; Previous</button>
+                <span id="page-info">Page 1 of 1</span>
+                <button type="button" id="next-page-btn" class="btn btn-secondary btn-sm" disabled>Next &rarr;</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Script assets -->
+    <script src="/static/script.js"></script>
+</body>
+</html>

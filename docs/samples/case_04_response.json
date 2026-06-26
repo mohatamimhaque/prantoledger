@@ -1,0 +1,17 @@
+{
+  "ticket_id": "TKT-004",
+  "relevant_transaction_id": "TXN-9401",
+  "evidence_verdict": "consistent",
+  "case_type": "refund_request",
+  "severity": "low",
+  "department": "customer_support",
+  "agent_summary": "Customer requests refund of 500.0 BDT for TXN-9401 (merchant payment) due to change of mind. Not a service failure.",
+  "recommended_next_action": "Inform the customer that refund eligibility depends on the merchant's own policy. Provide guidance on contacting the merchant directly for a refund.",
+  "customer_reply": "Thank you for contacting us. For completed merchant payments, refund policies vary by merchant. We suggest reaching out to the merchant directly for assistance. If you need help with this, please let us know and we'll provide guidance. Remember to keep your PIN and OTP confidential.",
+  "human_review_required": false,
+  "confidence": 0.85,
+  "reason_codes": [
+    "refund_request",
+    "merchant_policy_dependent"
+  ]
+}

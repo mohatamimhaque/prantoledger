@@ -1,0 +1,17 @@
+{
+  "ticket_id": "TKT-010",
+  "relevant_transaction_id": "TXN-10002",
+  "evidence_verdict": "consistent",
+  "case_type": "duplicate_payment",
+  "severity": "high",
+  "department": "payments_ops",
+  "agent_summary": "Customer reports duplicate electricity bill payment. Two identical 850.0 BDT payments to BILLER-DESCO were completed 12 seconds apart (TXN-10001 and TXN-10002). The second (TXN-10002) is likely the duplicate.",
+  "recommended_next_action": "Verify the duplicate with payments_ops. If the biller confirms only one payment was received, initiate reversal of TXN-10002.",
+  "customer_reply": "We've noted the possible duplicate payment for TXN-10002. Our team will verify this with the biller and take necessary steps. Remember to keep your PIN and OTP confidential for your security.",
+  "human_review_required": true,
+  "confidence": 0.93,
+  "reason_codes": [
+    "duplicate_payment",
+    "biller_verification_required"
+  ]
+}
